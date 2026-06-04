@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0b0b0b;
+      --surface:   #111111;
+      --border:    #1f1f1f;
+      --accent:    #c8a96e;
+      --accent2:   #7c6bff;
+      --text:      #e8e2d9;
+      --muted:     #5a5550;
+      --card-bg:   #141414;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom Cursor ── */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .2s, height .2s, background .2s;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform .12s ease, width .2s, height .2s, opacity .2s;
+      opacity: 0.5;
+    }
+    body:has(.card:hover) #cursor { width: 14px; height: 14px; background: var(--accent2); }
+    body:has(.card:hover) #cursor-ring { width: 50px; height: 50px; border-color: var(--accent2); opacity: 0.3; }
+
+    /* ── Noise Grain Overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 200px;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.6;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative;
+      padding: 6rem 6vw 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+   
+    header::after {
+      content: '';
+      position: absolute;
+      right: -10vw; top: -30%;
+      width: 50vw; height: 50vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200,169,110,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .header-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0;
+      animation: fadeUp .8s .1s forwards;
+    }
+
+    .header-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fadeUp .9s .25s forwards;
+    }
+    .header-name em { font-style: italic; color: var(--accent); }
+
+    .header-tagline {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      max-width: 34ch;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp .9s .4s forwards;
+    }
+
+    .header-meta {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 1.5rem;
+      opacity: 0;
+      animation: fadeUp .9s .55s forwards;
+    }
+    .meta-item { display: flex; flex-direction: column; gap: 0.2rem; }
+    .meta-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .meta-value { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+
+    /* ── Filter Bar ── */
+    .filter-bar {
+      padding: 1.8rem 6vw;
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeUp .8s .7s forwards;
+    }
+    .filter-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-right: 0.5rem;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      cursor: none;
+      transition: all .2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(200,169,110,0.06);
+    }
+
+    /* ── Grid ── */
+    .portfolio-grid {
+      padding: 4rem 6vw 8rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+      gap: 2px;
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: none;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: border-color .35s, box-shadow .35s;
+    }
+    .card.visible { animation: cardReveal .7s forwards; }
+    @keyframes cardReveal { to { opacity: 1; transform: translateY(0); } }
+    .card:hover {
+      border-color: rgba(200,169,110,0.35);
+      box-shadow: 0 0 60px rgba(200,169,110,0.05), 0 30px 60px rgba(0,0,0,0.4);
+      z-index: 10;
+    }
+
+    /* ── Image slot — square 1:1 to match 1080×1080 ── */
+    .card-image {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform .7s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter .5s;
+      filter: grayscale(15%);
+    }
+    .card:hover .card-image img {
+      transform: scale(1.06);
+      filter: grayscale(0%);
+    }
+
+    /* Card overlay on hover */
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(11,11,11,0.92) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity .4s;
+      pointer-events: none;
+    }
+    .card:hover .card-overlay { opacity: 1; }
+
+    /* Click hint that appears on hover */
+    .card-click-hint {
+      position: absolute;
+      bottom: 1.2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity .3s, transform .3s;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .card:hover .card-click-hint {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Card tag */
+    .card-tag {
+      position: absolute;
+      top: 1rem; left: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(11,11,11,0.85);
+      border: 1px solid rgba(200,169,110,0.25);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      z-index: 2;
+    }
+
+    /* Card number */
+    .card-number {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity .3s;
+      z-index: 2;
+    }
+    .card:hover .card-number { opacity: 1; }
+
+    /* Card body */
+    .card-body {
+      padding: 1.6rem 1.8rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 400;
+      font-size: 1.55rem;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      transition: color .2s;
+    }
+    .card:hover .card-title { color: var(--accent); }
+
+    .card-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      line-height: 1.75;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.8rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-year {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+    }
+
+    .card-arrow {
+      width: 32px; height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .25s, border-color .25s, transform .25s;
+    }
+    .card:hover .card-arrow {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: rotate(-45deg);
+    }
+    .card-arrow svg { fill: var(--muted); transition: fill .25s; }
+    .card:hover .card-arrow svg { fill: var(--bg); }
+
+    /* ── Featured card ── */
+    .card.featured { grid-column: span 2; }
+    .card.featured .card-image { aspect-ratio: 1 / 1; }
+    @media (max-width: 820px) {
+      .card.featured { grid-column: span 1; }
+    }
+
+    /* ── MODAL ── */
+    #modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 10000;
+      backdrop-filter: blur(12px);
+      overflow-y: auto;
+      padding: 3rem 2vw;
+    }
+    #modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
+
+    #modal {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 2px;
+      width: min(96vw, 1100px);
+      position: relative;
+      animation: modalIn .35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 2rem 2.5rem 1.5rem;
+      border-bottom: 1px solid #1f1f1f;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .modal-title-block { display: flex; flex-direction: column; gap: 0.4rem; }
+    .modal-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    #modal-close {
+      background: transparent;
+      border: 1px solid #2a2a2a;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.5rem 1rem;
+      cursor: none;
+      border-radius: 999px;
+      transition: border-color .2s, color .2s;
+      flex-shrink: 0;
+      margin-top: 0.3rem;
+    }
+    #modal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Mockup previews grid ── */
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0;
+      border-top: 1px solid #1a1a1a;
+    }
+    @media (max-width: 700px) {
+      .mockup-grid { grid-template-columns: 1fr; }
+    }
+
+    .mockup-panel {
+      padding: 2rem 2rem 2.5rem;
+      border-right: 1px solid #1a1a1a;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .mockup-panel:last-child { border-right: none; }
+
+    .mockup-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mockup-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .mockup-dims {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* ── Billboard mockup ── */
+    .billboard-scene {
+      width: 100%;
+      background: #1a1a2e;
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 18%;
+    }
+    .billboard-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #0d1117 0%, #1a1a2e 50%, #2a1f3d 100%);
+    }
+    /* city skyline silhouette */
+    .billboard-bg::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 35%;
+      background: #0a0a14;
+      clip-path: polygon(0% 100%, 0% 60%, 3% 60%, 3% 40%, 6% 40%, 6% 55%, 9% 55%, 9% 30%, 12% 30%, 12% 50%, 15% 50%, 15% 35%, 18% 35%, 18% 55%, 22% 55%, 22% 20%, 25% 20%, 25% 45%, 28% 45%, 28% 60%, 32% 60%, 32% 38%, 35% 38%, 35% 50%, 38% 50%, 38% 32%, 41% 32%, 41% 52%, 44% 52%, 44% 40%, 47% 40%, 47% 58%, 52% 58%, 52% 25%, 55% 25%, 55% 48%, 58% 48%, 58% 36%, 61% 36%, 61% 55%, 65% 55%, 65% 42%, 68% 42%, 68% 30%, 71% 30%, 71% 52%, 74% 52%, 74% 60%, 77% 60%, 77% 45%, 80% 45%, 80% 35%, 83% 35%, 83% 55%, 86% 55%, 86% 40%, 89% 40%, 89% 60%, 92% 60%, 92% 38%, 95% 38%, 95% 55%, 98% 55%, 98% 60%, 100% 60%, 100% 100%);
+    }
+    .billboard-structure {
+      position: absolute;
+      bottom: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 62%;
+    }
+    .billboard-board {
+      width: 100%;
+      aspect-ratio: 14/5;
+      background: #0b0b0b;
+      border: 3px solid #3a3a3a;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04);
+      position: relative;
+    }
+    .billboard-board img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* light strip on top of billboard */
+    .billboard-board::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(200,169,110,0.6), transparent);
+      z-index: 2;
+    }
+    .billboard-pole {
+      width: 8px;
+      height: 28px;
+      background: linear-gradient(90deg, #2a2a2a, #3a3a3a, #2a2a2a);
+    }
+    .billboard-base {
+      width: 24px; height: 5px;
+      background: #2a2a2a;
+      border-radius: 1px;
+    }
+    /* stars */
+    .billboard-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 35% 0;
+      background-image: radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 25% 8%,  rgba(255,255,255,0.4) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 40% 20%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 60% 12%, rgba(255,255,255,0.5) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 75% 5%,  rgba(255,255,255,0.4) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 88% 18%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 55% 28%, rgba(255,255,255,0.2) 0%, transparent 100%),
+                        radial-gradient(1px 1px at 18% 30%, rgba(255,255,255,0.3) 0%, transparent 100%);
+    }
+
+    /* ── Instagram mockup ── */
+    .insta-phone {
+      margin: 0 auto;
+      width: min(100%, 200px);
+      background: #0a0a0a;
+      border-radius: 28px;
+      border: 2px solid #2a2a2a;
+      padding: 10px 8px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.04);
+      position: relative;
+    }
+    /* notch */
+    .insta-phone::before {
+      content: '';
+      position: absolute;
+      top: 10px; left: 50%;
+      transform: translateX(-50%);
+      width: 50px; height: 6px;
+      background: #1a1a1a;
+      border-radius: 3px;
+      z-index: 5;
+    }
+    .insta-screen {
+      background: #000;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .bg-image {
+    position: absolute;
+    inset: 0;
+    background: url("ChatGPT Image May 30, 2026, 04_51_16 PM.png") center center/cover;
+    opacity: 0.30;
+    filter: blur(4px);
+    z-index: 1;
+   }
+    .insta-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 10px 4px;
+      font-size: 7px;
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.05em;
+    }
+    .insta-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px 6px;
+    }
+    .insta-user {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .insta-avatar {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      border: 1.5px solid #000;
+      flex-shrink: 0;
+    }
+    .insta-username {
+      font-family: 'DM Mono', monospace;
+      font-size: 6.5px;
+      color: #fff;
+      letter-spacing: 0.05em;
+    }
+    .insta-more {
+      font-size: 9px;
+      color: #fff;
+      letter-spacing: 0.1em;
+    }
+    .insta-image {
+      width: 100%;
+      aspect-ratio: 1/1;
+      overflow: hidden;
+      display: block;
+    }
+    .insta-image img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .insta-actions {
+      padding: 6px 10px 4px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .insta-icon {
+      width: 14px; height: 14px;
+      opacity: 0.85;
+    }
+    .insta-saves { margin-left: auto; }
+    .insta-likes {
+      padding: 0 10px 3px;
+      font-family: 'DM Mono', monospace;
+      font-size: 6.5px;
+      color: #fff;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .insta-caption {
+      padding: 0 10px 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 6px;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.4;
+      letter-spacing: 0.03em;
+    }
+    .insta-caption strong { color: #fff; }
+
+    /* ── Story / Poster mockup ── */
+    .story-phone {
+      margin: 0 auto;
+      width: min(100%, 160px);
+      background: #0a0a0a;
+      border-radius: 24px;
+      border: 2px solid #2a2a2a;
+      padding: 8px 7px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.04);
+      position: relative;
+    }
+    .story-phone::before {
+      content: '';
+      position: absolute;
+      top: 8px; left: 50%;
+      transform: translateX(-50%);
+      width: 40px; height: 5px;
+      background: #1a1a1a;
+      border-radius: 3px;
+      z-index: 5;
+    }
+    .story-screen {
+      background: #000;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+    }
+    .story-frame {
+      width: 100%;
+      aspect-ratio: 9/16;
+      position: relative;
+      overflow: hidden;
+    }
+    .story-frame img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* Story overlay UI */
+    .story-ui {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px;
+      pointer-events: none;
+    }
+    .story-progress {
+      display: flex;
+      gap: 2px;
+      width: 100%;
+    }
+    .story-bar {
+      height: 1.5px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 1px;
+      flex: 1;
+    }
+    .story-bar.active { background: rgba(255,255,255,0.95); }
+    .story-header {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+    }
+    .story-avatar {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f09433, #cc2366);
+      border: 1px solid #fff;
+      flex-shrink: 0;
+    }
+    .story-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 5px;
+      color: #fff;
+      letter-spacing: 0.05em;
+    }
+    .story-time {
+      font-family: 'DM Mono', monospace;
+      font-size: 4.5px;
+      color: rgba(255,255,255,0.6);
+      margin-left: auto;
+    }
+    .story-bottom {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .story-reply {
+      flex: 1;
+      background: rgba(255,255,255,0.1);
+      border: 0.5px solid rgba(255,255,255,0.3);
+      border-radius: 10px;
+      padding: 3px 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 4.5px;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 0.04em;
+    }
+    .story-send {
+      width: 16px; height: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .story-send svg { width: 10px; height: 10px; fill: rgba(255,255,255,0.8); }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 6vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-copy {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+    .footer-links { display: flex; gap: 1.8rem; }
+    .footer-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="bg-image"></div>
+
+    
+</div>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+   <!-- ══ HEADER ══ -->
+  <header>
+    
+    <p class="header-eyebrow">Design Portfolio — 2026</p>
+    <h1 class="header-name">My<em>Creative</em><br>Work.</h1>
+    <p class="header-tagline">My creative work is a collection of visuals including social media posts, brochures, and print materials. Some are made with AI assistance, others from scratch, but all reflect my ideas and creativity. These brands don’t exist, yet through their visuals, they come to life and stand out.</p>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Projects</span>
+        <span class="meta-value" id="project-count">6</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Discipline</span>
+        <span class="meta-value">Design</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Available</span>
+        <span class="meta-value">For Work</span>
+      </div>
+    </div>
+    </div><!-- /.header-text -->
+  </header>
+
+  <!-- ══ FILTER BAR ══ -->
+  <div class="filter-bar">
+    <span class="filter-label">Filter —</span>
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="branding">Rack Maker’s Brand Campaign</button>
+    <button class="filter-btn" data-filter="foodads">Food Ads</button>
+    <button class="filter-btn" data-filter="productshowcase">Product Showcase</button>
+     <button class="filter-btn" data-filter="flyers">Flyers</button>
+    <button class="filter-btn" data-filter="print">Print</button>
+  </div>
+
+  <!-- ══ GRID ══ -->
+  <main class="portfolio-grid" id="grid">
+
+    <!-- CARD 1 — Featured -->
+       <article class="card" data-category="branding"
+      data-title="Rack Maker’s End Racks"
+      data-img="./End-Racks-With-Cats_with_bgc.png"
+      data-username="boat.lifestyle">
+      <div class="card-image">
+        <img src="./End-Racks-With-Cats_with_bgc.png" alt="boAt Airdopes 161 Commercial Advertising Concept" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Maker’s Brand Campaign</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Rack Maker's End Racks</h2>
+        <p class="card-desc">Industrial-style promotional visual featuring the end rack displayed within the factory environment, reinforced with branded storytelling elements including the company vehicle and directional cat graphics symbolizing smooth customer movement and product flow.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 2 -->
+    <article class="card" data-category="foodads"
+      data-title="Delicious Noodle Feast Flyer"
+      data-img="./Food_plate_with_bgc.png"
+      data-username="studio.plate">
+      <div class="card-image">
+        <img src="./Food_plate_with_bgc.png" alt="Delicious Noodle Feast Flyer" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Food ads</span>
+        <span class="card-number">03 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Delicious Noodle Feast Flyer</h2>
+        <p class="card-desc">A vibrant food flyer featuring a delicious plate of stir-fried noodles topped with sliced hotdogs and crispy chicken fillets. Includes a modern promotional layout, bold typography, eye-catching design elements, and a unique fictional restaurant logo. Warm colors, appetizing presentation, and a professional restaurant advertising style.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="flyers"
+      data-title="Rize & Conquer"
+      data-img="./Music_Event_Flyer_Design_with_bgc.png"
+      data-username="Rize & Conquer">
+      <div class="card-image">
+        <img src="./Music_Event_Flyer_Design_with_bgc.png" alt="Rize & Conquer" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Flyers</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Rize & Conquer</h2>
+        <p class="card-desc">A bold and energetic music event flyer for "Rize & Conquer", featuring two fictional singers on the front stage holding microphones and performing confidently. Used a striking red and black color scheme with dramatic lighting, concert-style effects suitable for a major live music event.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 3 -->
+    <article class="card" data-category="branding"
+      data-title="Rack Maker’s Loading Trolley"
+      data-img="./Rack Maker's Loading Trolley.png"
+      data-username="Rack Maker's Loading Trolley">
+      <div class="card-image">
+        <img src="./Rack Maker's Loading Trolley.png" alt="Rack Maker's Loading Trolley" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Maker’s Brand Campaign</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Rack Maker's Loading Trolley</h2>
+        <p class="card-desc">A heavy-duty loading trolley positioned at the center of the stage under a spotlight, carrying a warehouse box with its load capacity prominently displayed on it.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="foodads"
+      data-title="Checkmate Champion"
+      data-img="./Cheetos_with_bgc.png"
+      data-username="Checkmate Champion">
+      <div class="card-image">
+        <img src="./Cheetos_with_bgc.png" alt="Checkmate Champion" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">food ads</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Checkmate Champion</h2>
+        <p class="card-desc">A single Cheetos piece stands victorious on a chessboard, surrounded by defeated opponents. Positioned as the ultimate hero, it dominates the board and claims the final victory—checkmate.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="productshowcase"
+      data-title="Cutting Through the Chase"
+      data-img="./CAR_2_with_bgc.png"
+      data-username="Cutting Through the Chase">
+      <div class="card-image">
+        <img src="./CAR_2_with_bgc.png" alt="Cutting Through the Chase" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Product Showcase</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Cutting Through the Chase</h2>
+        <p class="card-desc">A sleek black car , paper tear and scissors effect, symbolizing the car’s sharp performance and ability to cut through the chase.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="branding"
+      data-title="Rack Maker’s Baby Shopping Trolley"
+      data-img="./Baby Shopping trolleys-1.png"
+      data-username="Rack Maker’s Baby Shopping Trolley">
+      <div class="card-image">
+        <img src="./Baby Shopping trolleys-1.png" alt="Rack Maker’s Baby Shopping Trolley" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Maker’s Brand Campaign</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Rack Maker’s Baby Shopping Trolley</h2>
+        <p class="card-desc">A baby shopping trolley presented as the hero, with a baby-like figure in the background watching it like a playful “monster” ready to take over. The title is decorated with soft toys, set in a light, dreamy sky with a winter-themed environment.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="foodads"
+      data-title="Kabab Ka Baap"
+      data-img="./KABAAB.png"
+      data-username="Kabab Ka Baap">
+      <div class="card-image">
+        <img src="./KABAAB.png" alt="Kabab Ka Baap" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">food ads</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Kabab Ka Baap</h2>
+        <p class="card-desc"> A food brochure featuring flaming kebabs on the left side, with the name “Kabab Ka Baap” designed in bold fire effects. A creative fictional brand concept that signifies intense flavor, originality, and bold creativity in presentation.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="flyers"
+      data-title="March Set Go – Training Marathon"
+      data-img="./Ready_Steady_Go_with_bgc.png"
+      data-username="March Set Go – Training Marathon">
+      <div class="card-image">
+        <img src="./Ready_Steady_Go_with_bgc.png" alt="March Set Go – Training Marathon" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Flyers</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">March Set Go – Training Marathon</h2>
+        <p class="card-desc">A training course marathon flyer featuring a runner in motion, capturing the energy of the starting moment with “March Set Go” as the central theme. Dynamic, motivational design emphasizing speed, discipline, and endurance.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="branding"
+      data-title="Rack Maker’s Garment Carrying Trolley"
+      data-img="./Garment_carrying_trolley_with_bgc.png"
+      data-username="Rack Maker’s Garment Carrying Trolley">
+      <div class="card-image">
+        <img src="./Garment_carrying_trolley_with_bgc.png" alt="Rack Maker’s Garment Carrying Trolley" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Maker’s Brand Campaign</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Rack Maker’s Garment Carrying Trolley</h2>
+        <p class="card-desc">A garment carrying trolley showcased in the foreground with a strong red brand background. A person is seen on a terrace hanging clothes, visually cutting through the red backdrop. The composition creatively conveys the trolley’s purpose through a bold, dynamic, and brand-focused visual narrative.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="print"
+      data-title="Delicious Pizza Menu"
+      data-img="./Pizza brochure-2.png"
+      data-username="Delicious Pizza Menu">
+      <div class="card-image">
+        <img src="./Pizza brochure-2.png" alt="Delicious Pizza Menu" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Print</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Delicious Pizza Menu</h2>
+        <p class="card-desc">A vibrant pizza food menu featuring delicious pizza varieties with dummy options displayed in a bold orange and black theme. Flying pizza elements add motion and excitement, creating a fun, modern, and appetizing promotional design.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-category="productshowcase"
+      data-title="AirPods Showcase"
+      data-img="./boAt_Airdopes_161_Commercial_Advertising_Concept_with_bgc.png"
+      data-username="AirPods Showcase">
+      <div class="card-image">
+        <img src="./boAt_Airdopes_161_Commercial_Advertising_Concept_with_bgc.png" alt="boAt Airdopes 161 Commercial Advertising Concept" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Product Showcase</span>
+        <span class="card-number">02 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">AirPods Showcase</h2>
+        <p class="card-desc">A premium brand-style AirPods showcase featuring the product floating in mid-air with dynamic motion. Set against a navy-blue background with light flares, creating a sleek, modern, and high-end visual presentation.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+        <article class="card" data-category="branding"
+      data-title="Rack Maker's Wall Display Rack"
+      data-img="./wall_display_rack_3_with_bgc.png"
+      data-username="Rack Maker's Wall Display Rack">
+      <div class="card-image">
+        <img src="./wall_display_rack_3_with_bgc.png" alt="Rack Maker's Wall Display Rack" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Maker's Brand Campaign</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Rack Maker's Wall Display Rack</h2>
+        <p class="card-desc">A wall display rack presenting products against a smooth green gradient background, paired with clean and modern typography. A minimal, elegant design highlighting organization, structure, and product visibility.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+
+    <!-- CARD 4 -->
+    <article class="card" data-category="foodads"
+      data-title="Bargar Kinj"
+      data-img="./Made-up-Food Branding.png"
+      data-username="madeupfood.co">
+      <div class="card-image">
+        <img src="./Made-up-Food Branding.png" alt="Bargar Kinj" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Food ads</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Bargar Kinj</h2>
+        <p class="card-desc">An Arabic-style fictional post featuring a man eating a burger from the made-up brand “Bargar Kinj,” presented in a bold and flavorful food advertisement style.</p>
+        <div class="card-footer">
+          <span class="card-year">2024</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    
+
+    <!-- CARD 5 -->
+    <article class="card" data-category="productshowcase"
+      data-title="Equfine Water Bottle Ad"
+      data-img="./equafine_with_bgc.png"
+      data-username="Equfine Water Bottle Ad">
+      <div class="card-image">
+        <img src="./equafine_with_bgc.png" alt="Equfine Water Bottle Ad" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Product Showcase</span>
+        <span class="card-number">05 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Equfine Water Bottle Ad</h2>
+        <p class="card-desc">A product advertisement featuring a water bottle from the fictional brand “Equfine,” held in a hand emerging from a flowing water tube. Clean, refreshing composition with typography that matches the fluid, energetic vibe of the design.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+        <article class="card" data-category="branding"
+      data-title="Rack Maker’s End Mesh Grill Rack"
+      data-img="./EndMesh_Grill_RackEndMesh_Grill_Rack_with_bgc.png"
+      data-username="Rack Maker’s End Mesh Grill Rack">
+      <div class="card-image">
+        <img src="./EndMesh_Grill_RackEndMesh_Grill_Rack_with_bgc.png" alt="Rack Maker’s End Mesh Grill Rack" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Maker's Brand Campaign</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Rack Maker’s End Mesh Grill Rack</h2>
+        <p class="card-desc">A dramatic BBQ-themed product concept featuring the end mesh grill rack engulfed in rising flames, with the word “GRILL” bringing the entire concept to life through fiery typography. Bold, intense, and high-impact visual design.</p>
+        <div class="card-footer">
+          <span class="card-year">2024</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+        <article class="card" data-category="foodads"
+      data-title="Shawarma"
+      data-img="./Shawarma.png"
+      data-username="Shawarma">
+      <div class="card-image">
+        <img src="./Shawarma.png" alt="Shawarma" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Food ads</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Shawarma</h2>
+        <p class="card-desc">A close-up Arabic-style social media post featuring a made-up shawarma brand with a bold, appetizing presentation. Rich textures, warm tones, and a modern food advertisement aesthetic highlighting freshness and flavor.</p>
+        <div class="card-footer">
+          <span class="card-year">2024</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+
+
+    <!-- CARD 6 -->
+    <article class="card" data-category="productshowcase"
+      data-title="Winter Car Care Tipsr"
+      data-img="./Car.jpg"
+      data-username="Winter Car Care Tips">
+      <div class="card-image">
+        <img src="./Car.jpg" alt="Winter Car Care Tips" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Product Showcase</span>
+        <span class="card-number">06 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Winter Car Care Tips</h2>
+        <p class="card-desc">A cinematic, zoomed-out shot of a car driving on a curvy wet road surrounded by fog, with a nearby signal and a winter atmosphere. A stylish post highlighting essential winter tips for your car.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+        <article class="card" data-category="branding"
+      data-title="Rack Maker's Heavy Duty Rack Strength"
+      data-img="./17_1_with_bgc.png"
+      data-username="Heavy Duty Rack Strength">
+      <div class="card-image">
+        <img src="./17_1_with_bgc.png" alt="Heavy Duty Rack Strength" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Maker's Brand Campaign</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title"> Rack Maker's Heavy Duty Rack Strength</h2>
+        <p class="card-desc">A first-person cinematic view of a labourer placing a warehouse box onto a heavy-duty rack, captured in a strong industrial setting. The post highlights durability, load-bearing power, and real-world performance through a dynamic and immersive perspective.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+        <article class="card" data-category="foodads"
+      data-title="Flame-Grilled Perfection — The Ultimate Burger Experience"
+      data-img="./burker_with_bgc.png"
+      data-username="madeupfood.co">
+      <div class="card-image">
+        <img src="./burker_with_bgc.png" alt="Made-up Food Branding" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Food ads</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Flame-Grilled Perfection — The Ultimate Burger Experience</h2>
+        <p class="card-desc">A high-impact food advertisement showcasing a juicy, flame-grilled burger with rich textures and dramatic lighting. Designed to trigger appetite and craving, the composition blends bold typography and fiery elements to communicate taste, freshness, and irresistible flavor..</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+        <article class="card" data-category="productshowcase"
+      data-title="Stay Road-Ready — Winter Care Essentials for Your Car"
+      data-img="./Test-2_with_bgc.png"
+      data-username="madeupfood.co">
+      <div class="card-image">
+        <img src="./Test-2_with_bgc.png" alt="Stay Road-Ready — Winter Care Essentials for Your Car" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Product Showcase</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Stay Road-Ready — Winter Care Essentials for Your Car</h2>
+        <p class="card-desc">A clean and modern informational design focused on vehicle maintenance during winter. The minimal layout, combined with a top-down car visual and subtle smoke effects, delivers practical tips in a visually engaging and easy-to-digest format, promoting safety and preparedness.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+        <article class="card" data-category="branding"
+      data-title="Little Rides, Big Smiles — Baby Shopping Trolley"
+      data-img="./14_with_bgc.png"
+      data-username="Little Rides, Big Smiles — Baby Shopping Trolley">
+      <div class="card-image">
+        <img src="./14_with_bgc.png" alt="Little Rides, Big Smiles — Baby Shopping Trolley" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Makers Brand Campaign</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Little Rides, Big Smiles — Baby Shopping Trolley</h2>
+        <p class="card-desc">A vibrant and playful product ad designed to highlight safety, comfort, and joy. The cheerful red palette, smiling baby, and clear feature callouts create an emotional connection while communicating durability and practicality—perfect for family-focused branding.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+        <article class="card" data-category="foodads"
+      data-title="Just Fries — Simple Done Right"
+      data-img="./just fries.png"
+      data-username="Just Fries — Simple Done Right">
+      <div class="card-image">
+        <img src="./just fries.png" alt="Just Fries — Simple Done Right" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Food ads</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Just Fries — Simple Done Right</h2>
+        <p class="card-desc">A clean, minimal, and highly creative food visual where fries form a striking radial pattern with sauce lettering at the center. The bright yellow palette enhances appetite appeal, while the simplicity reinforces the idea of quality, taste, and signature flavor.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+        <article class="card" data-category="productshowcase"
+      data-title="Smooth Like Never Before — Gillette 5G"
+      data-img="./Advertisement_with_bgc.png"
+      data-username="Smooth Like Never Before — Gillette 5G">
+      <div class="card-image">
+        <img src="./Advertisement_with_bgc.png" alt="Smooth Like Never Before — Gillette 5G" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Product Showcase</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Smooth Like Never Before — Gillette 5G</h2>
+        <p class="card-desc">A bold and refreshing product showcase combining citrus textures and water splashes to emphasize smoothness and skin comfort. The energetic composition and modern typography highlight precision shaving with a fresh, irritation-free experience.</p>
+        <div class="card-footer">
+          <span class="card-year">2025</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+
+    <article class="card" data-category="branding"
+      data-title="Rack Maker's Shopping Trolley"
+      data-img="./639203312_122152737002713431_21257666890349102_n_with_bgc.png"
+      data-username="Rack Maker's Shopping Trolley">
+      <div class="card-image">
+        <img src="./639203312_122152737002713431_21257666890349102_n_with_bgc.png" alt="Rack Maker's Shopping Trolley" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Maker's Brand Campaign</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Rack Maker's Shopping Trolley</h2>
+        <p class="card-desc">A clean and modern promotional poster designed to showcase commercial shopping trolleys. The composition uses strong visual hierarchy, strategic whitespace, and a bold red-and-white color palette to communicate reliability, affordability, and brand recognition. Product-focused imagery and structured typography guide the viewer's attention directly to the key selling points and contact information.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    
+        <article class="card" data-category="foodads"
+      data-title="One Is Enough Snack Campaign"
+      data-img="./new_cheetos_with_bgc.png"
+      data-username="One Is Enough Snack Campaign">
+      <div class="card-image">
+        <img src="./new_cheetos_with_bgc.png" alt="One Is Enough Snack Campaign" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Food ads</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">One Is Enough Snack Campaign</h2>
+        <p class="card-desc">A high-impact food advertisement created around a simple yet engaging concept. The design combines cinematic lighting, shallow depth of field, and expressive typography to emphasize the product experience. Warm color grading, strong focal points, and balanced composition create an appetizing visual that captures attention and reinforces the campaign message.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    
+        <article class="card" data-category="flyers"
+      data-title="Night Jamz: Where Style Owns the Night"
+      data-img="./event_with_bgc.png"
+      data-username="Night Jamz: Where Style Owns the Night">
+      <div class="card-image">
+        <img src="./event_with_bgc.png" alt="Night Jamz: Where Style Owns the Night" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Flyers</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Night Jamz: Where Style Owns the Night</h2>
+        <p class="card-desc">As the sun sets, the style awakens. Night Jamz is a fusion of fashion, culture, and attitude where every outfit tells a story and every look leaves a lasting impression. Step into a night designed for those who dare to stand out.</p>
+        <div class="card-footer">
+          <span class="card-year">2024</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    
+        <article class="card" data-category="branding"
+      data-title="Rack Maker's Shopping Basket"
+      data-img="./663307983_122155993436713431_7197590988904337794_n_with_bgc.png"
+      data-username="Rack Maker's Shopping Basket">
+      <div class="card-image">
+        <img src="./663307983_122155993436713431_7197590988904337794_n_with_bgc.png" alt="Rack Maker's Shopping Basket" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Rack Maker's Brand Campaign</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Rack Maker's Shopping Basket</h2>
+        <p class="card-desc">Commercial product advertisement emphasizing clean composition, brand consistency, visual hierarchy, and effective retail marketing communication.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    
+        <article class="card" data-category="foodads"
+      data-title="Drip & Bite Burger"
+      data-img="./drip__bite_with_bgc.png"
+      data-username="Drip & Bite Burger">
+      <div class="card-image">
+        <img src="./drip__bite_with_bgc.png" alt="Drip & Bite Burger" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Food ads</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Drip & Bite Burger</h2>
+        <p class="card-desc">High-impact food advertising design featuring cinematic lighting, advanced compositing, depth creation, and persuasive typography to drive customer engagement.</p>
+        <div class="card-footer">
+          <span class="card-year">2026</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    
+        <article class="card" data-category="print"
+      data-title="Brochure"
+      data-img="./Brochure_with_bgc.png"
+      data-username="Brochure">
+      <div class="card-image">
+        <img src="./Brochure_with_bgc.png" alt="Brochure" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Print</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Brochure</h2>
+        <p class="card-desc">A general brochure design, presented neatly on a table for display. Clean, professional layout with informative sections highlighting global programs, awareness, and impact-driven themes</p>
+        <div class="card-footer">
+          <span class="card-year">2024</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+
+    
+        <article class="card" data-category="print"
+      data-title="Business Card"
+      data-img="./buisinesscards.png"
+      data-username="Business Card">
+      <div class="card-image">
+        <img src="./buisinesscards.png" alt="Business Card" />
+        <div class="card-overlay"></div>
+        <span class="card-tag">Print</span>
+        <span class="card-number">04 / 06</span>
+        <span class="card-click-hint">↗ View mockups</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Business Card</h2>
+        <p class="card-desc">A business card for a fictional visa company placed neatly on a table, featuring a clean and professional corporate design. Minimal layout with strong branding, modern typography, and a premium business aesthetic.</p>
+        <div class="card-footer">
+          <span class="card-year">2024</span>
+          <div class="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <p class="footer-copy">© 2026 — Your Name. All rights reserved.</p>
+    <nav class="footer-links">
+      <a href="mailto:hello@yoursite.com">Email</a>
+      <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://dribbble.com" target="_blank" rel="noopener">Dribbble</a>
+      <a href="https://behance.net" target="_blank" rel="noopener">Behance</a>
+    </nav>
+  </footer>
+
+  <!-- ══ MODAL ══ -->
+  <div id="modal-backdrop">
+    <div id="modal">
+      <div class="modal-header">
+        <div class="modal-title-block">
+          <span class="modal-eyebrow">Mockup Preview</span>
+          <h2 class="modal-title" id="modal-title-text">Project Title</h2>
+        </div>
+        <button id="modal-close">✕ Close</button>
+      </div>
+
+      <div class="mockup-grid">
+
+        <!-- Billboard -->
+        <div class="mockup-panel">
+          <div class="mockup-label">
+            <span class="mockup-name">Billboard</span>
+            <span class="mockup-dims">14 × 48 ft</span>
+          </div>
+          <div class="billboard-scene">
+            <div class="billboard-bg"></div>
+            <div class="billboard-structure">
+              <div class="billboard-board">
+                <img id="bb-img" src="" alt="Billboard preview" />
+              </div>
+              <div class="billboard-pole"></div>
+              <div class="billboard-base"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instagram Post -->
+        <div class="mockup-panel">
+          <div class="mockup-label">
+            <span class="mockup-name">Instagram Post</span>
+            <span class="mockup-dims">1080 × 1080 px</span>
+          </div>
+          <div class="insta-phone">
+            <div class="insta-screen">
+              <div class="insta-status">
+                <span>9:41</span>
+                <span>▪▪▪ ◈ ▮</span>
+              </div>
+              <div class="insta-topbar">
+                <div class="insta-user">
+                  <div class="insta-avatar"></div>
+                  <span class="insta-username" id="insta-user-text">username</span>
+                </div>
+                <span class="insta-more">···</span>
+              </div>
+              <div class="insta-image">
+                <img id="insta-img" src="" alt="Instagram preview" />
+              </div>
+              <div class="insta-actions">
+                <!-- heart -->
+                <svg class="insta-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <!-- comment -->
+                <svg class="insta-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <!-- share -->
+                <svg class="insta-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <!-- bookmark -->
+                <svg class="insta-icon insta-saves" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div class="insta-likes" id="insta-likes">2,847 likes</div>
+              <div class="insta-caption"><strong id="insta-cap-user">username</strong> Crafted with intention. Every detail considered. ✦</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story -->
+        <div class="mockup-panel">
+          <div class="mockup-label">
+            <span class="mockup-name">Instagram Story</span>
+            <span class="mockup-dims">1080 × 1920 px</span>
+          </div>
+          <div class="story-phone">
+            <div class="story-screen">
+              <div class="story-frame">
+                <img id="story-img" src="" alt="Story preview" />
+                <div class="story-ui">
+                  <div>
+                    <div class="story-progress">
+                      <div class="story-bar active"></div>
+                      <div class="story-bar" style="opacity:0.3"></div>
+                      <div class="story-bar" style="opacity:0.3"></div>
+                    </div>
+                    <div class="story-header">
+                      <div class="story-avatar"></div>
+                      <span class="story-name" id="story-user-text">username</span>
+                      <span class="story-time">2h</span>
+                    </div>
+                  </div>
+                  <div class="story-bottom">
+                    <div class="story-reply">Reply…</div>
+                    <div class="story-send">
+                      <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /mockup-grid -->
+    </div><!-- /modal -->
+  </div><!-- /backdrop -->
+
+  <script>
+    // ── Custom Cursor
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top  = my + 'px';
+    });
+    (function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animateRing);
+    })();
+
+    // ── Scroll-triggered card reveal
+    const cards = document.querySelectorAll('.card');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    cards.forEach(c => io.observe(c));
+
+    // ── Filter
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        let visible = 0;
+        cards.forEach(card => {
+          const match = filter === 'all' || card.dataset.category === filter;
+          card.style.display = match ? '' : 'none';
+          if (match) visible++;
+        });
+        document.getElementById('project-count').textContent = visible;
+      });
+    });
+
+    // ── Modal
+    const backdrop = document.getElementById('modal-backdrop');
+    const modalTitleText = document.getElementById('modal-title-text');
+
+    function openModal(card) {
+      const img      = card.dataset.img;
+      const title    = card.dataset.title;
+      const username = card.dataset.username || 'yourdesign';
+      const likes    = (Math.floor(Math.random() * 8) + 1) + ',' + String(Math.floor(Math.random() * 900) + 100);
+
+      modalTitleText.textContent = title;
+
+      document.getElementById('bb-img').src       = img;
+      document.getElementById('insta-img').src     = img;
+      document.getElementById('story-img').src     = img;
+
+      document.getElementById('insta-user-text').textContent = username;
+      document.getElementById('insta-cap-user').textContent  = username;
+      document.getElementById('story-user-text').textContent = username;
+      document.getElementById('insta-likes').textContent     = likes + ' likes';
+
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => openModal(card));
+    });
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
